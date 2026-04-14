@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Project — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a><span>›</span>
+          <a href="submit-client-application.html">Client</a><span>›</span>
+          <span>Create Project</span>
+        </div>
+        <div class="role-badge">&#127968; Client</div>
+        <h1>Create a Project</h1>
+        <p>Describe your project so our Technical Committee can evaluate it and match you with the right student team.</p>
+      </div>
+
+      <!-- Client ID Banner -->
+      <div class="alert alert-info" style="margin-bottom:24px;">
+        <span class="alert-icon">&#128274;</span>
+        <div>
+          <strong>Linked Client ID:</strong>
+          <span class="mono" style="margin-left:8px;font-family:'DM Mono',monospace;color:var(--green);">CLT-2025-0087</span>
+          <span style="color:var(--text-muted);font-size:0.85rem;margin-left:8px;">— Bloomington Community Center</span>
+        </div>
+      </div>
+
+      <div class="confirm-banner" id="confirmBanner">
+        <div class="confirm-banner-icon">&#10003;</div>
+        <div class="confirm-banner-text">
+          <h4>Project Submitted!</h4>
+          <p>Your project has been submitted for TC review. You'll receive an update within 7–10 business days.</p>
+        </div>
+      </div>
+
+      <div class="alert alert-warning hidden" id="draftBanner">
+        <span class="alert-icon">&#128190;</span>
+        <div><strong>Draft Saved</strong> — Your progress has been saved. You can return to complete and submit later.</div>
+      </div>
+
+      <form id="projectForm" novalidate>
+        <!-- Project Overview -->
+        <div class="form-section">
+          <div class="form-section-title">&#128196; Project Overview</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label" for="projectTitle">Project Title <span class="required-star">*</span></label>
+              <input class="form-input" type="text" id="projectTitle" placeholder="e.g. Volunteer Coordination Web Platform">
+              <div class="field-error" id="projectTitleError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="projectDesc">Project Details / Description <span class="required-star">*</span></label>
+              <textarea class="form-textarea" id="projectDesc" rows="6" placeholder="Describe the project in detail. What problem does it solve? What does it do? Who will use it? What technologies might be involved?"></textarea>
+              <div class="field-hint">Be as specific as possible — minimum 100 characters.</div>
+              <div class="field-error" id="projectDescError"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Goals & Timeline -->
+        <div class="form-section">
+          <div class="form-section-title">&#127919; Goals &amp; Timeline</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label" for="goals">Project Goals <span class="required-star">*</span></label>
+              <textarea class="form-textarea" id="goals" rows="4" placeholder="List 3–5 specific, measurable goals for this project. What does success look like?"></textarea>
+              <div class="field-error" id="goalsError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="timeline">Expected Timeline <span class="required-star">*</span></label>
+              <select class="form-select" id="timeline">
+                <option value="">Select expected duration…</option>
+                <option>1 semester (~16 weeks)</option>
+                <option>2 semesters (~32 weeks)</option>
+                <option>Summer session (~10 weeks)</option>
+                <option>Flexible / TBD</option>
+              </select>
+              <div class="field-error" id="timelineError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="startDate">Preferred Start Date</label>
+              <input class="form-input" type="date" id="startDate">
+            </div>
+          </div>
+        </div>
+
+        <!-- Technical Requirements -->
+        <div class="form-section">
+          <div class="form-section-title">&#128187; Technical Context</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="techStack">Preferred Technologies</label>
+              <input class="form-input" type="text" id="techStack" placeholder="e.g. React, Python, PostgreSQL">
+              <div class="field-hint">Leave blank if no preference.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="teamSize">Preferred Team Size</label>
+              <select class="form-select" id="teamSize">
+                <option value="">No preference</option>
+                <option>2–3 students</option>
+                <option>4–5 students</option>
+                <option>6+ students</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="additionalNotes">Additional Notes</label>
+              <textarea class="form-textarea" id="additionalNotes" rows="3" placeholder="Any constraints, deliverables, or context the committee should know about?"></textarea>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="charCount" style="font-family:'DM Mono',monospace;font-size:0.8rem;"></span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button type="button" class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+    <button type="button" class="btn btn-primary" onclick="submitProject()">Submit Project</button>
+  </div>
+
+  <script>
+    // Character counter for description
+    const descEl = document.getElementById('projectDesc');
+    const charCount = document.getElementById('charCount');
+    function updateCount() {
+      const len = descEl.value.length;
+      charCount.textContent = len + ' chars';
+      charCount.style.color = len < 100 ? 'var(--warning)' : 'var(--success)';
+    }
+    descEl.addEventListener('input', updateCount);
+    updateCount();
+
+    // Validation
+    const required = {
+      projectTitle: 'Project title',
+      projectDesc:  'Project description',
+      goals:        'Project goals',
+      timeline:     'Expected timeline',
+    };
+
+    function validateAll() {
+      let valid = true;
+      Object.entries(required).forEach(([id, label]) => {
+        const el = document.getElementById(id);
+        const errEl = document.getElementById(id + 'Error');
+        const val = el.value.trim();
+        if (!val) {
+          el.classList.add('error');
+          errEl.textContent = label + ' is required.';
+          valid = false;
+        } else if (id === 'projectDesc' && val.length < 100) {
+          el.classList.add('error');
+          errEl.textContent = 'Description must be at least 100 characters (currently ' + val.length + ').';
+          valid = false;
+        } else {
+          el.classList.remove('error');
+          errEl.textContent = '';
+        }
+      });
+      return valid;
+    }
+
+    Object.keys(required).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', () => {
+        el.classList.remove('error');
+        const errEl = document.getElementById(id + 'Error');
+        if (errEl) errEl.textContent = '';
+      });
+    });
+
+    function saveDraft() {
+      const banner = document.getElementById('draftBanner');
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 4000);
+    }
+
+    function submitProject() {
+      if (!validateAll()) {
+        document.querySelector('.form-input.error, .form-select.error, .form-textarea.error')
+          ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const banner = document.getElementById('confirmBanner');
+      banner.classList.add('show');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.querySelectorAll('.sticky-bar .btn').forEach(b => b.disabled = true);
+    }
+  </script>
+</body>
+</html>

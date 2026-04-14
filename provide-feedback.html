@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provide Feedback — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Provide Feedback</span></div>
+        <div class="role-badge">&#128270; Technical Committee</div>
+        <h1>Provide Document Feedback</h1>
+        <p>Review a submitted draft and provide structured feedback to the project team.</p>
+      </div>
+
+      <div class="confirm-banner" id="confirmBanner">
+        <div class="confirm-banner-icon">&#10003;</div>
+        <div class="confirm-banner-text">
+          <h4>Feedback Submitted</h4>
+          <p id="confirmMsg">Your feedback has been sent to the team and recorded in the project file.</p>
+        </div>
+      </div>
+
+      <form id="feedbackForm" novalidate>
+        <!-- Draft Under Review -->
+        <div class="form-section">
+          <div class="form-section-title">&#128196; Draft Under Review</div>
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <select class="form-select" id="draftSelect" style="max-width:380px;" onchange="loadDraft()">
+              <option value="">Select a draft to review…</option>
+              <option value="d1">PRJ-2025-0041 — Technical Report v0.9 (Priya Nair, Feb 20)</option>
+              <option value="d2">PRJ-2025-0042 — Design Document v2.0 (Marcus H., Feb 18)</option>
+              <option value="d3">PRJ-2025-0045 — Requirements Spec v1.2 (Emma F., Feb 22)</option>
+            </select>
+            <div class="field-error" id="draftSelectError"></div>
+          </div>
+
+          <!-- Draft preview card (hidden until selected) -->
+          <div id="draftCard" class="hidden" style="margin-top:20px;">
+            <div style="display:flex;align-items:flex-start;gap:16px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;">
+              <div style="font-size:2.5rem;">&#128196;</div>
+              <div style="flex:1;">
+                <div style="font-size:1rem;font-weight:600;margin-bottom:4px;" id="draftTitle"></div>
+                <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;" id="draftMeta"></div>
+                <a href="#" class="btn btn-secondary btn-sm" onclick="return false;">&#128065; Open Document</a>
+              </div>
+              <div id="draftStatusPill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="form-section">
+          <div class="form-section-title">&#128172; TC Feedback</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label" for="overallScore">Overall Quality Rating</label>
+              <div style="display:flex;gap:6px;margin-top:4px;" id="qualityRating">
+                <span onclick="setRating(1)" class="rating-star" style="font-size:1.6rem;cursor:pointer;color:#D4D0CB;">&#11088;</span>
+                <span onclick="setRating(2)" class="rating-star" style="font-size:1.6rem;cursor:pointer;color:#D4D0CB;">&#11088;</span>
+                <span onclick="setRating(3)" class="rating-star" style="font-size:1.6rem;cursor:pointer;color:#D4D0CB;">&#11088;</span>
+                <span onclick="setRating(4)" class="rating-star" style="font-size:1.6rem;cursor:pointer;color:#D4D0CB;">&#11088;</span>
+                <span onclick="setRating(5)" class="rating-star" style="font-size:1.6rem;cursor:pointer;color:#D4D0CB;">&#11088;</span>
+              </div>
+              <input type="hidden" id="overallScore" value="0">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="strengths">Strengths</label>
+              <textarea class="form-textarea" id="strengths" rows="3"
+                placeholder="What did the team do well in this draft? Be specific and constructive…"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="improvements">Areas for Improvement <span class="required-star">*</span></label>
+              <textarea class="form-textarea" id="improvements" rows="4"
+                placeholder="What needs to change before this can be accepted? List specific sections, missing elements, or quality issues…"></textarea>
+              <div class="field-error" id="improvementsError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inlineNotes">Inline / Detailed Notes</label>
+              <textarea class="form-textarea" id="inlineNotes" rows="4"
+                placeholder="Page-by-page or section-level notes (e.g. 'Section 2.3 is missing acceptance criteria')…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Decision -->
+        <div class="form-section">
+          <div class="form-section-title">&#9989; TC Decision</div>
+          <div class="form-group">
+            <label class="form-label">Draft Status <span class="required-star">*</span></label>
+            <div style="display:flex;flex-direction:column;gap:12px;margin-top:8px;" id="statusOptions">
+              <label class="radio-option" style="padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius);transition:all .15s;cursor:pointer;" id="opt-accept">
+                <input type="radio" name="draftStatus" value="Accept" onchange="highlightOption()">
+                <div>
+                  <div style="font-weight:600;color:var(--success);">&#10003; Accept</div>
+                  <div class="text-xs text-muted">The draft meets requirements and is approved.</div>
+                </div>
+              </label>
+              <label class="radio-option" style="padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius);transition:all .15s;cursor:pointer;" id="opt-revision">
+                <input type="radio" name="draftStatus" value="Needs Revision" onchange="highlightOption()">
+                <div>
+                  <div style="font-weight:600;color:var(--warning);">&#9998; Needs Revision</div>
+                  <div class="text-xs text-muted">Revisions required before this can be accepted. Team must resubmit.</div>
+                </div>
+              </label>
+            </div>
+            <div class="field-error" id="draftStatusError"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="statusLabel"></span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback</button>
+  </div>
+
+  <script>
+    const drafts = {
+      d1: { title:'Technical Report', version:'v0.9', submitter:'Priya Nair', date:'Feb 20, 2025', project:'PRJ-2025-0041', status:'Under Review' },
+      d2: { title:'Design Document',  version:'v2.0', submitter:'Marcus Hernandez', date:'Feb 18, 2025', project:'PRJ-2025-0042', status:'Under Review' },
+      d3: { title:'Requirements Spec',version:'v1.2', submitter:'Emma Fitzgerald', date:'Feb 22, 2025', project:'PRJ-2025-0045', status:'Under Review' },
+    };
+
+    function loadDraft() {
+      const key = document.getElementById('draftSelect').value;
+      document.getElementById('draftSelectError').textContent = '';
+      if (!key) { document.getElementById('draftCard').classList.add('hidden'); return; }
+      const d = drafts[key];
+      document.getElementById('draftTitle').textContent = d.title + ' ' + d.version + ' — ' + d.project;
+      document.getElementById('draftMeta').textContent = 'Submitted by ' + d.submitter + ' on ' + d.date;
+      document.getElementById('draftStatusPill').innerHTML = '<span class="pill pill-pending">' + d.status + '</span>';
+      document.getElementById('draftCard').classList.remove('hidden');
+    }
+
+    let rating = 0;
+    function setRating(val) {
+      rating = val;
+      document.getElementById('overallScore').value = val;
+      document.querySelectorAll('.rating-star').forEach((s, i) => {
+        s.style.color = i < val ? '#F59E0B' : '#D4D0CB';
+      });
+    }
+
+    function highlightOption() {
+      const val = document.querySelector('input[name="draftStatus"]:checked')?.value;
+      document.getElementById('opt-accept').style.borderColor   = val === 'Accept'         ? 'var(--success)' : 'var(--border)';
+      document.getElementById('opt-accept').style.background    = val === 'Accept'         ? 'var(--success-bg)' : '';
+      document.getElementById('opt-revision').style.borderColor = val === 'Needs Revision' ? 'var(--warning)' : 'var(--border)';
+      document.getElementById('opt-revision').style.background  = val === 'Needs Revision' ? 'var(--warning-bg)' : '';
+      document.getElementById('statusLabel').textContent = val ? 'Decision: ' + val : '';
+      document.getElementById('statusLabel').style.color = val === 'Accept' ? 'var(--success)' : 'var(--warning)';
+      document.getElementById('statusLabel').style.fontWeight = '600';
+      document.getElementById('draftStatusError').textContent = '';
+    }
+
+    function submitFeedback() {
+      let valid = true;
+      if (!document.getElementById('draftSelect').value) {
+        document.getElementById('draftSelectError').textContent = 'Please select a draft to review.';
+        valid = false;
+      }
+      const improvements = document.getElementById('improvements');
+      if (!improvements.value.trim()) {
+        improvements.classList.add('error');
+        document.getElementById('improvementsError').textContent = 'Areas for improvement are required.';
+        valid = false;
+      } else { improvements.classList.remove('error'); document.getElementById('improvementsError').textContent = ''; }
+
+      const status = document.querySelector('input[name="draftStatus"]:checked');
+      if (!status) {
+        document.getElementById('draftStatusError').textContent = 'Please select a decision status.';
+        valid = false;
+      } else { document.getElementById('draftStatusError').textContent = ''; }
+
+      if (!valid) return;
+
+      const key = document.getElementById('draftSelect').value;
+      const d = drafts[key];
+      document.getElementById('confirmMsg').textContent =
+        `Feedback for "${d.title} ${d.version}" (${d.project}) has been sent to the team. Status: ${status.value}.`;
+      document.getElementById('confirmBanner').classList.add('show');
+      document.getElementById('confirmBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+      document.querySelectorAll('.sticky-bar .btn').forEach(b => b.disabled = true);
+    }
+
+    document.querySelectorAll('.form-textarea').forEach(el => {
+      el.addEventListener('input', function() {
+        this.classList.remove('error');
+        const err = document.getElementById(this.id + 'Error');
+        if (err) err.textContent = '';
+      });
+    });
+  </script>
+</body>
+</html>

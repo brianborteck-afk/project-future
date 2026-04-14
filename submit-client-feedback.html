@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Feedback — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .star-widget { display: flex; gap: 8px; flex-direction: row-reverse; justify-content: flex-end; }
+    .star-widget input { display: none; }
+    .star-widget label {
+      font-size: 2.4rem; cursor: pointer; color: #D4D0CB;
+      transition: color 0.15s, transform 0.1s;
+    }
+    .star-widget label:hover { transform: scale(1.1); }
+    .star-widget input:checked ~ label,
+    .star-widget label:hover,
+    .star-widget label:hover ~ label { color: #F59E0B; }
+    .rating-descriptor {
+      font-size: 0.9rem; font-weight: 600; color: var(--text-muted);
+      margin-top: 8px; min-height: 22px; transition: color 0.2s;
+    }
+    .satisfaction-option {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 16px; border: 1.5px solid var(--border);
+      border-radius: var(--radius); cursor: pointer;
+      transition: all 0.15s; margin-bottom: 8px;
+    }
+    .satisfaction-option:hover { border-color: var(--green-light); background: var(--green-pale); }
+    .satisfaction-option input { accent-color: var(--green); }
+    .satisfaction-option.selected { border-color: var(--green); background: var(--green-pale); }
+    .satisfaction-label { font-weight: 600; font-size: 0.9rem; }
+    .satisfaction-sub { font-size: 0.8rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Client Feedback</span></div>
+        <div class="role-badge">&#127968; Client</div>
+        <h1>Submit Project Feedback</h1>
+        <p>Thank you for participating in Project Future. Your feedback helps us improve and supports future student teams.</p>
+      </div>
+
+      <!-- Project banner -->
+      <div style="background:var(--green-pale);border:1px solid var(--green-light);border-radius:var(--radius-lg);padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+        <div style="font-size:1.5rem;">&#127968;</div>
+        <div>
+          <div style="font-weight:600;">Local Food Bank Inventory System</div>
+          <div style="font-size:0.85rem;color:var(--text-muted);">
+            <span class="mono">PRJ-2025-0041</span> · Bloomington Community Food Bank · Team: Aisha O., Marcus H., Priya N.
+          </div>
+        </div>
+        <span class="pill pill-accepted" style="margin-left:auto;">Completed</span>
+      </div>
+
+      <!-- Success Modal -->
+      <div class="modal-overlay" id="successModal">
+        <div class="modal">
+          <div class="modal-icon" style="background:var(--warning-bg);font-size:2.2rem;">&#11088;</div>
+          <h2>Thank You!</h2>
+          <p>Your feedback has been submitted. It will be shared with the student team and used to improve future cohorts.</p>
+          <div class="modal-id" id="feedbackRef" style="font-size:0.9rem;"></div>
+          <div class="modal-actions">
+            <a href="index.html" class="btn btn-ghost">Back to Home</a>
+            <button class="btn btn-primary" onclick="document.getElementById('successModal').classList.remove('open')">Done</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="feedbackForm" novalidate>
+        <!-- Star Rating -->
+        <div class="form-section">
+          <div class="form-section-title">&#11088; Overall Project Rating <span class="required-star">*</span></div>
+          <div class="star-widget" id="starWidget">
+            <input type="radio" name="starRating" id="star5" value="5" onchange="updateDescriptor(5)">
+            <label for="star5" title="Excellent">&#9733;</label>
+            <input type="radio" name="starRating" id="star4" value="4" onchange="updateDescriptor(4)">
+            <label for="star4" title="Good">&#9733;</label>
+            <input type="radio" name="starRating" id="star3" value="3" onchange="updateDescriptor(3)">
+            <label for="star3" title="Satisfactory">&#9733;</label>
+            <input type="radio" name="starRating" id="star2" value="2" onchange="updateDescriptor(2)">
+            <label for="star2" title="Needs Improvement">&#9733;</label>
+            <input type="radio" name="starRating" id="star1" value="1" onchange="updateDescriptor(1)">
+            <label for="star1" title="Poor">&#9733;</label>
+          </div>
+          <div class="rating-descriptor" id="ratingDescriptor">Click a star to rate</div>
+          <div class="field-error" id="starRatingError"></div>
+        </div>
+
+        <!-- Written Feedback -->
+        <div class="form-section">
+          <div class="form-section-title">&#128172; Written Feedback</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label" for="wentWell">What went well? <span class="required-star">*</span></label>
+              <textarea class="form-textarea" id="wentWell" rows="4"
+                placeholder="What aspects of the project exceeded your expectations? How did the team perform? What deliverables were you most pleased with?"></textarea>
+              <div class="field-error" id="wentWellError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="improvements">Areas for improvement <span class="required-star">*</span></label>
+              <textarea class="form-textarea" id="improvements" rows="4"
+                placeholder="Where could the team have done better? Were there any deliverables that missed the mark? Communication issues? Timeline concerns?"></textarea>
+              <div class="field-error" id="improvementsError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="additionalComments">Additional Comments</label>
+              <textarea class="form-textarea" id="additionalComments" rows="3"
+                placeholder="Any other feedback, suggestions for future cohorts, or things you'd like the program to know?"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Overall Satisfaction -->
+        <div class="form-section">
+          <div class="form-section-title">&#128200; Overall Satisfaction <span class="required-star">*</span></div>
+          <div id="satisfactionOptions">
+            <label class="satisfaction-option" onclick="selectSatisfaction(this, 'very-satisfied')">
+              <input type="radio" name="satisfaction" value="very-satisfied">
+              <div>
+                <div class="satisfaction-label">&#128522; Very Satisfied</div>
+                <div class="satisfaction-sub">Exceeded expectations in nearly all areas.</div>
+              </div>
+            </label>
+            <label class="satisfaction-option" onclick="selectSatisfaction(this, 'satisfied')">
+              <input type="radio" name="satisfaction" value="satisfied">
+              <div>
+                <div class="satisfaction-label">&#128512; Satisfied</div>
+                <div class="satisfaction-sub">Met most expectations with minor shortfalls.</div>
+              </div>
+            </label>
+            <label class="satisfaction-option" onclick="selectSatisfaction(this, 'neutral')">
+              <input type="radio" name="satisfaction" value="neutral">
+              <div>
+                <div class="satisfaction-label">&#128528; Neutral</div>
+                <div class="satisfaction-sub">Met some expectations but there were notable gaps.</div>
+              </div>
+            </label>
+            <label class="satisfaction-option" onclick="selectSatisfaction(this, 'dissatisfied')">
+              <input type="radio" name="satisfaction" value="dissatisfied">
+              <div>
+                <div class="satisfaction-label">&#128542; Dissatisfied</div>
+                <div class="satisfaction-sub">Did not meet expectations in several key areas.</div>
+              </div>
+            </label>
+          </div>
+          <div class="field-error" id="satisfactionError"></div>
+        </div>
+
+        <!-- Recommend -->
+        <div class="form-section">
+          <div class="form-section-title">&#128172; Recommendation</div>
+          <div class="form-group">
+            <label class="form-label">Would you recommend Project Future to other organizations?</label>
+            <div class="radio-group" style="margin-top:10px;">
+              <label class="radio-option"><input type="radio" name="recommend" value="yes"> Yes, definitely</label>
+              <label class="radio-option"><input type="radio" name="recommend" value="maybe"> Maybe</label>
+              <label class="radio-option"><input type="radio" name="recommend" value="no"> No</label>
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:16px;">
+            <label class="form-label">Would you participate as a client again in a future semester?</label>
+            <div class="radio-group" style="margin-top:10px;">
+              <label class="radio-option"><input type="radio" name="returnClient" value="yes"> Yes</label>
+              <label class="radio-option"><input type="radio" name="returnClient" value="no"> No</label>
+              <label class="radio-option"><input type="radio" name="returnClient" value="unsure"> Unsure</label>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="ratingStatus">Rate the project to continue.</span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button class="btn btn-primary" onclick="submitFeedback()">Submit Feedback</button>
+  </div>
+
+  <script>
+    const descriptors = {
+      1: { text:'Poor — significant issues with the project.',       color:'var(--error)' },
+      2: { text:'Needs Improvement — below expectations overall.',   color:'var(--warning)' },
+      3: { text:'Satisfactory — met most basic requirements.',       color:'var(--text-muted)' },
+      4: { text:'Good — solid project with minor areas to improve.', color:'var(--success)' },
+      5: { text:'Excellent — exceeded expectations!',                color:'var(--green)' },
+    };
+
+    function updateDescriptor(val) {
+      const d = descriptors[val];
+      const el = document.getElementById('ratingDescriptor');
+      el.textContent = val + ' / 5 — ' + d.text;
+      el.style.color = d.color;
+      document.getElementById('ratingStatus').textContent = 'Rating: ' + val + '/5 stars';
+      document.getElementById('starRatingError').textContent = '';
+    }
+
+    function selectSatisfaction(label, val) {
+      document.querySelectorAll('.satisfaction-option').forEach(l => l.classList.remove('selected'));
+      label.classList.add('selected');
+      document.getElementById('satisfactionError').textContent = '';
+    }
+
+    function submitFeedback() {
+      let valid = true;
+      const star = document.querySelector('input[name="starRating"]:checked');
+      if (!star) {
+        document.getElementById('starRatingError').textContent = 'Please rate the project.'; valid = false;
+      } else { document.getElementById('starRatingError').textContent = ''; }
+
+      ['wentWell','improvements'].forEach(id => {
+        const el = document.getElementById(id);
+        const err = document.getElementById(id + 'Error');
+        if (!el.value.trim()) {
+          el.classList.add('error');
+          err.textContent = 'This field is required.'; valid = false;
+        } else { el.classList.remove('error'); err.textContent = ''; }
+      });
+
+      const sat = document.querySelector('input[name="satisfaction"]:checked');
+      if (!sat) {
+        document.getElementById('satisfactionError').textContent = 'Please select an overall satisfaction level.'; valid = false;
+      } else { document.getElementById('satisfactionError').textContent = ''; }
+
+      if (!valid) {
+        document.querySelector('.error, [id$="Error"]:not(:empty)')?.scrollIntoView({ behavior:'smooth', block:'center' });
+        return;
+      }
+
+      const ref = 'FB-2025-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('feedbackRef').textContent = 'Feedback Reference: ' + ref;
+      document.getElementById('successModal').classList.add('open');
+    }
+
+    document.querySelectorAll('.form-textarea').forEach(el => {
+      el.addEventListener('input', function() {
+        this.classList.remove('error');
+        const err = document.getElementById(this.id + 'Error');
+        if (err) err.textContent = '';
+      });
+    });
+  </script>
+</body>
+</html>

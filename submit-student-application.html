@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Application — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container with-bar" style="max-width:1100px;">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Student Application</span></div>
+        <div class="role-badge">&#127891; Applicant</div>
+        <h1>Apply as a Student</h1>
+        <p>Join a Project Future team and work on real client projects while building your portfolio.</p>
+      </div>
+
+      <div class="sidebar-layout">
+        <!-- Main Form -->
+        <div>
+          <div class="confirm-banner" id="confirmBanner">
+            <div class="confirm-banner-icon">&#10003;</div>
+            <div class="confirm-banner-text">
+              <h4>Application Submitted!</h4>
+              <p>Your application is under review. Check your university email for updates.</p>
+            </div>
+          </div>
+
+          <form id="studentForm" novalidate>
+            <!-- Personal Information -->
+            <div class="form-section">
+              <div class="form-section-title">&#128100; Personal Information</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="firstName">First Name <span class="required-star">*</span></label>
+                  <input class="form-input" type="text" id="firstName" placeholder="Jane">
+                  <div class="field-error" id="firstNameError"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="lastName">Last Name <span class="required-star">*</span></label>
+                  <input class="form-input" type="text" id="lastName" placeholder="Smith">
+                  <div class="field-error" id="lastNameError"></div>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label" for="email">University Email <span class="required-star">*</span></label>
+                  <input class="form-input" type="email" id="email" placeholder="jsmith@iu.edu">
+                  <div class="field-hint">Must be a university email address (e.g. @iu.edu, @indiana.edu)</div>
+                  <div class="field-error" id="emailError"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Academic Information -->
+            <div class="form-section">
+              <div class="form-section-title">&#127979; Academic Information</div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label" for="major">Major / Program <span class="required-star">*</span></label>
+                  <select class="form-select" id="major" onchange="updateChecklist()">
+                    <option value="">Select your major…</option>
+                    <option>Computer Science</option>
+                    <option>Informatics</option>
+                    <option>Data Science</option>
+                    <option>Software Engineering</option>
+                    <option>Information Systems</option>
+                    <option>Cybersecurity</option>
+                    <option>Computer Engineering</option>
+                    <option>Cognitive Science</option>
+                    <option>Other</option>
+                  </select>
+                  <div class="field-error" id="majorError"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="classStanding">Class Standing <span class="required-star">*</span></label>
+                  <select class="form-select" id="classStanding" onchange="updateChecklist()">
+                    <option value="">Select standing…</option>
+                    <option>Freshman</option>
+                    <option>Sophomore</option>
+                    <option>Junior</option>
+                    <option>Senior</option>
+                    <option>Graduate Student</option>
+                  </select>
+                  <div class="field-error" id="classStandingError"></div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gpa">Cumulative GPA</label>
+                  <input class="form-input" type="number" id="gpa" min="0" max="4" step="0.01" placeholder="3.50">
+                  <div class="field-hint">Optional — scale of 4.0</div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="gradSemester">Expected Graduation</label>
+                  <input class="form-input" type="text" id="gradSemester" placeholder="e.g. Spring 2026">
+                </div>
+              </div>
+            </div>
+
+            <!-- Client Interview -->
+            <div class="form-section">
+              <div class="form-section-title">&#127908; Client Interview</div>
+              <div class="form-group" style="margin-bottom:16px;">
+                <label class="form-label">Have you completed a client interview? <span class="required-star">*</span></label>
+                <div class="radio-group" style="margin-top:8px;">
+                  <label class="radio-option">
+                    <input type="radio" name="clientInterview" value="yes" onchange="toggleInterviewNotes(true); updateChecklist()">
+                    Yes
+                  </label>
+                  <label class="radio-option">
+                    <input type="radio" name="clientInterview" value="no" onchange="toggleInterviewNotes(false); updateChecklist()">
+                    No
+                  </label>
+                </div>
+                <div class="field-error" id="clientInterviewError"></div>
+              </div>
+              <div class="form-group hidden" id="interviewNotesGroup">
+                <label class="form-label" for="interviewNotes">Interview Notes / Summary <span class="required-star">*</span></label>
+                <textarea class="form-textarea" id="interviewNotes" rows="4"
+                  placeholder="Briefly describe what was discussed during your client interview…" oninput="updateChecklist()"></textarea>
+                <div class="field-error" id="interviewNotesError"></div>
+              </div>
+            </div>
+
+            <!-- Statement of Interest -->
+            <div class="form-section">
+              <div class="form-section-title">&#9997;&#65039; Statement of Interest</div>
+              <div class="form-grid cols-1">
+                <div class="form-group">
+                  <label class="form-label" for="whyJoin">Why do you want to join Project Future? <span class="required-star">*</span></label>
+                  <textarea class="form-textarea" id="whyJoin" rows="6" style="min-height:140px;"
+                    placeholder="Tell us about your motivation, what you hope to gain, and what you can contribute to a client team…"
+                    oninput="updateChecklist()"></textarea>
+                  <div class="flex justify-between" style="margin-top:4px;">
+                    <div class="field-error" id="whyJoinError"></div>
+                    <span class="text-xs text-muted" id="whyJoinCount">0 / 800</span>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="skills">Relevant Skills &amp; Experience <span class="required-star">*</span></label>
+                  <textarea class="form-textarea" id="skills" rows="4"
+                    placeholder="List programming languages, tools, frameworks, or relevant coursework and past projects…"
+                    oninput="updateChecklist()"></textarea>
+                  <div class="field-error" id="skillsError"></div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <!-- Live Checklist -->
+          <div class="sidebar-card">
+            <h4>&#128203; Application Checklist</h4>
+            <div class="checklist">
+              <div class="checklist-item" id="chk-name">
+                <div class="check-icon">&#10003;</div>
+                <span>Full name provided</span>
+              </div>
+              <div class="checklist-item" id="chk-email">
+                <div class="check-icon">&#10003;</div>
+                <span>University email</span>
+              </div>
+              <div class="checklist-item" id="chk-major">
+                <div class="check-icon">&#10003;</div>
+                <span>Major selected</span>
+              </div>
+              <div class="checklist-item" id="chk-standing">
+                <div class="check-icon">&#10003;</div>
+                <span>Class standing selected</span>
+              </div>
+              <div class="checklist-item" id="chk-interview">
+                <div class="check-icon">&#10003;</div>
+                <span>Interview status answered</span>
+              </div>
+              <div class="checklist-item" id="chk-why">
+                <div class="check-icon">&#10003;</div>
+                <span>Statement of interest (50+ chars)</span>
+              </div>
+              <div class="checklist-item" id="chk-skills">
+                <div class="check-icon">&#10003;</div>
+                <span>Skills &amp; experience provided</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- What happens next -->
+          <div class="info-panel">
+            <h4>&#128680; What Happens Next?</h4>
+            <div class="info-steps">
+              <div class="info-step"><div class="step-num">1</div><span><strong>Review:</strong> The MC reviews your application within 5 business days.</span></div>
+              <div class="info-step"><div class="step-num">2</div><span><strong>Interview:</strong> Shortlisted applicants are contacted for a brief interview.</span></div>
+              <div class="info-step"><div class="step-num">3</div><span><strong>Team Assignment:</strong> Accepted students are placed on a project team.</span></div>
+              <div class="info-step"><div class="step-num">4</div><span><strong>Kickoff:</strong> Your team meets your client and begins the project.</span></div>
+            </div>
+          </div>
+
+          <!-- Tips -->
+          <div class="sidebar-card" style="background:var(--bg);">
+            <h4>&#128161; Tips for a Strong Application</h4>
+            <ul style="display:flex;flex-direction:column;gap:8px;font-size:0.82rem;color:var(--text-muted);">
+              <li>&#8226; Be specific about your technical skills and projects.</li>
+              <li>&#8226; Show genuine interest in real-world problem solving.</li>
+              <li>&#8226; Mention teamwork and communication experience.</li>
+              <li>&#8226; Use your statement to stand out — be authentic.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- Success Modal -->
+  <div class="modal-overlay" id="successModal">
+    <div class="modal">
+      <div class="modal-icon">&#127881;</div>
+      <h2>Application Submitted!</h2>
+      <p>Congratulations! Your application has been received. Here is your unique Applicant ID — save it for your records.</p>
+      <div class="modal-id" id="applicantId"></div>
+      <p style="font-size:0.85rem;margin-top:8px;">A confirmation has been sent to your university email. The MC will review applications within 5 business days.</p>
+      <div class="modal-actions">
+        <a href="index.html" class="btn btn-ghost">Back to Home</a>
+        <button class="btn btn-primary" onclick="document.getElementById('successModal').classList.remove('open')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="completionStatus">Complete all required fields to submit.</span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button class="btn btn-primary" onclick="submitApplication()">Submit Application</button>
+  </div>
+
+  <script>
+    // Character counter
+    const whyJoin = document.getElementById('whyJoin');
+    whyJoin.addEventListener('input', () => {
+      document.getElementById('whyJoinCount').textContent = whyJoin.value.length + ' / 800';
+      if (whyJoin.value.length > 800) whyJoin.value = whyJoin.value.slice(0, 800);
+    });
+
+    function toggleInterviewNotes(show) {
+      document.getElementById('interviewNotesGroup').classList.toggle('hidden', !show);
+    }
+
+    function updateChecklist() {
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName  = document.getElementById('lastName').value.trim();
+      const email     = document.getElementById('email').value.trim();
+      const major     = document.getElementById('major').value;
+      const standing  = document.getElementById('classStanding').value;
+      const interview = document.querySelector('input[name="clientInterview"]:checked');
+      const why       = document.getElementById('whyJoin').value.trim();
+      const skills    = document.getElementById('skills').value.trim();
+
+      setCheck('chk-name',      firstName && lastName);
+      setCheck('chk-email',     email && /edu$/.test(email));
+      setCheck('chk-major',     !!major);
+      setCheck('chk-standing',  !!standing);
+      setCheck('chk-interview', !!interview);
+      setCheck('chk-why',       why.length >= 50);
+      setCheck('chk-skills',    skills.length >= 20);
+
+      const allDone = [firstName && lastName, email && /edu$/.test(email), major, standing, interview, why.length >= 50, skills.length >= 20].every(Boolean);
+      document.getElementById('completionStatus').textContent = allDone ? 'Ready to submit!' : 'Complete all required fields to submit.';
+    }
+
+    function setCheck(id, done) {
+      const el = document.getElementById(id);
+      el.classList.toggle('done', !!done);
+    }
+
+    // Live updates
+    ['firstName','lastName','email','major','classStanding','whyJoin','skills'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', updateChecklist);
+      if (el && el.tagName === 'SELECT') el.addEventListener('change', updateChecklist);
+    });
+
+    function generateAppId() {
+      return 'APP-2025-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function submitApplication() {
+      let valid = true;
+      const required = {
+        firstName: 'First name',
+        lastName: 'Last name',
+        major: 'Major',
+        classStanding: 'Class standing',
+        skills: 'Skills & experience',
+      };
+
+      Object.entries(required).forEach(([id, label]) => {
+        const el = document.getElementById(id);
+        const err = document.getElementById(id + 'Error');
+        if (!el || !el.value.trim()) {
+          if (el) el.classList.add('error');
+          if (err) err.textContent = label + ' is required.';
+          valid = false;
+        } else {
+          if (el) el.classList.remove('error');
+          if (err) err.textContent = '';
+        }
+      });
+
+      // Email
+      const email = document.getElementById('email');
+      const emailErr = document.getElementById('emailError');
+      if (!email.value.trim()) {
+        email.classList.add('error'); emailErr.textContent = 'University email is required.'; valid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.edu$/.test(email.value.trim())) {
+        email.classList.add('error'); emailErr.textContent = 'Must be a valid university (.edu) email address.'; valid = false;
+      } else {
+        email.classList.remove('error'); emailErr.textContent = '';
+      }
+
+      // Interview
+      const interview = document.querySelector('input[name="clientInterview"]:checked');
+      if (!interview) {
+        document.getElementById('clientInterviewError').textContent = 'Please indicate your interview status.'; valid = false;
+      } else {
+        document.getElementById('clientInterviewError').textContent = '';
+        if (interview.value === 'yes') {
+          const notes = document.getElementById('interviewNotes');
+          if (!notes.value.trim()) {
+            notes.classList.add('error');
+            document.getElementById('interviewNotesError').textContent = 'Interview notes are required.'; valid = false;
+          } else {
+            notes.classList.remove('error'); document.getElementById('interviewNotesError').textContent = '';
+          }
+        }
+      }
+
+      // Why join
+      const why = document.getElementById('whyJoin');
+      const whyErr = document.getElementById('whyJoinError');
+      if (why.value.trim().length < 50) {
+        why.classList.add('error'); whyErr.textContent = 'Please write at least 50 characters.'; valid = false;
+      } else {
+        why.classList.remove('error'); whyErr.textContent = '';
+      }
+
+      if (!valid) {
+        document.querySelector('.form-input.error, .form-select.error, .form-textarea.error')
+          ?.scrollIntoView({ behavior:'smooth', block:'center' });
+        return;
+      }
+
+      document.getElementById('applicantId').textContent = generateAppId();
+      document.getElementById('successModal').classList.add('open');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Applicants — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Review Applicants</span></div>
+        <div class="role-badge">&#9881;&#65039; Managing Committee</div>
+        <h1>Student Applicant Review</h1>
+        <p>Review, sort, and make admission decisions for student applicants to this semester's cohort.</p>
+      </div>
+
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="card" style="text-align:center;padding:18px;"><div style="font-size:1.8rem;font-weight:700;" id="totalStat">8</div><div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.04em;">Total</div></div>
+        <div class="card" style="text-align:center;padding:18px;"><div style="font-size:1.8rem;font-weight:700;color:var(--warning);" id="pendingStat">4</div><div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.04em;">Pending</div></div>
+        <div class="card" style="text-align:center;padding:18px;"><div style="font-size:1.8rem;font-weight:700;color:var(--success);" id="acceptedStat">3</div><div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.04em;">Accepted</div></div>
+        <div class="card" style="text-align:center;padding:18px;"><div style="font-size:1.8rem;font-weight:700;color:var(--error);" id="rejectedStat">1</div><div class="text-xs text-muted" style="text-transform:uppercase;letter-spacing:.04em;">Declined</div></div>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="searchInput" placeholder="Search applicants…" oninput="filterTable()">
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select class="form-select" id="majorFilter" style="width:170px;padding:8px 32px 8px 12px;font-size:0.85rem;" onchange="filterTable()">
+              <option value="">All Majors</option>
+              <option>Computer Science</option>
+              <option>Informatics</option>
+              <option>Data Science</option>
+              <option>Software Engineering</option>
+            </select>
+            <select class="form-select" id="statusFilter" style="width:150px;padding:8px 32px 8px 12px;font-size:0.85rem;" onchange="filterTable()">
+              <option value="">All Statuses</option>
+              <option>Pending</option>
+              <option>Accepted</option>
+              <option>Declined</option>
+            </select>
+            <span class="table-count" id="tableCount">8 applicants</span>
+          </div>
+        </div>
+
+        <table id="applicantTable">
+          <thead>
+            <tr>
+              <th class="sortable" onclick="sortTable(0)">Applicant ID <span class="sort-icon">↕</span></th>
+              <th class="sortable" onclick="sortTable(1)">Name <span class="sort-icon">↕</span></th>
+              <th class="sortable" onclick="sortTable(2)">Major <span class="sort-icon">↕</span></th>
+              <th class="sortable" onclick="sortTable(3)">Class Standing <span class="sort-icon">↕</span></th>
+              <th>Interview Status</th>
+              <th class="sortable" onclick="sortTable(5)">Decision <span class="sort-icon">↕</span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const applicants = [
+      { id:'APP-2025-1042', name:'Aisha Okonkwo',    major:'Computer Science',    standing:'Junior',           interview:'Completed', status:'Accepted' },
+      { id:'APP-2025-1057', name:'Marcus Hernandez', major:'Informatics',          standing:'Senior',           interview:'Completed', status:'Accepted' },
+      { id:'APP-2025-1063', name:'Priya Nair',        major:'Data Science',        standing:'Graduate Student', interview:'Completed', status:'Accepted' },
+      { id:'APP-2025-1071', name:'Tyler Brooks',      major:'Software Engineering',standing:'Junior',           interview:'Pending',   status:'Pending' },
+      { id:'APP-2025-1082', name:'Soo-Jin Park',      major:'Computer Science',    standing:'Senior',           interview:'Pending',   status:'Pending' },
+      { id:'APP-2025-1089', name:'DeShawn Williams',  major:'Informatics',         standing:'Sophomore',        interview:'Waived',    status:'Declined' },
+      { id:'APP-2025-1094', name:'Emma Fitzgerald',   major:'Data Science',        standing:'Junior',           interview:'Pending',   status:'Pending' },
+      { id:'APP-2025-1101', name:'Raj Patel',         major:'Computer Science',    standing:'Senior',           interview:'Pending',   status:'Pending' },
+    ];
+
+    function statusPill(s) {
+      const map = { Pending:'pill-pending', Accepted:'pill-accepted', Declined:'pill-rejected' };
+      return `<span class="pill ${map[s]||'pill-draft'}">${s}</span>`;
+    }
+    function interviewPill(s) {
+      const map = { Completed:'pill-accepted', Pending:'pill-pending', Waived:'pill-draft' };
+      return `<span class="pill ${map[s]||'pill-draft'}">${s}</span>`;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      data.forEach((a, idx) => {
+        const realIdx = applicants.indexOf(a);
+        const row = document.createElement('tr');
+        row.dataset.idx = realIdx;
+        row.innerHTML = `
+          <td><span class="mono">${a.id}</span></td>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="list-avatar">${a.name.split(' ').map(n=>n[0]).join('')}</div>
+              <strong>${a.name}</strong>
+            </div>
+          </td>
+          <td>${a.major}</td>
+          <td>${a.standing}</td>
+          <td>${interviewPill(a.interview)}</td>
+          <td id="decision-${realIdx}">${statusPill(a.status)}</td>
+          <td class="table-actions" id="actions-${realIdx}">
+            ${a.status === 'Pending' ? `
+              <button class="btn btn-success btn-sm" onclick="accept(${realIdx})">Accept</button>
+              <button class="btn btn-danger btn-sm" onclick="showReject(${realIdx})">Decline</button>
+            ` : `<span class="text-xs text-muted">Reviewed</span>`}
+          </td>`;
+        tbody.appendChild(row);
+
+        // Rejection row
+        const rejRow = document.createElement('tr');
+        rejRow.id = `reject-row-${realIdx}`;
+        rejRow.className = 'rejection-row hidden';
+        rejRow.innerHTML = `
+          <td colspan="7">
+            <div class="rejection-input">
+              <div style="flex:1;">
+                <label style="font-size:0.8rem;font-weight:600;color:var(--error);display:block;margin-bottom:6px;">Reason for Declining (optional)</label>
+                <textarea id="reject-reason-${realIdx}" placeholder="Briefly note why this applicant was not selected this cycle…"></textarea>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;">
+                <button class="btn btn-danger btn-sm" onclick="confirmReject(${realIdx})">Confirm</button>
+                <button class="btn btn-ghost btn-sm" onclick="cancelReject(${realIdx})">Cancel</button>
+              </div>
+            </div>
+          </td>`;
+        tbody.appendChild(rejRow);
+      });
+      document.getElementById('tableCount').textContent = data.length + ' applicant' + (data.length !== 1 ? 's' : '');
+      updateStats();
+    }
+
+    function accept(idx) {
+      applicants[idx].status = 'Accepted';
+      document.getElementById('decision-' + idx).innerHTML = statusPill('Accepted');
+      document.getElementById('actions-' + idx).innerHTML = '<span class="text-xs text-muted">Reviewed</span>';
+      document.getElementById(`reject-row-${idx}`).classList.add('hidden');
+      updateStats();
+    }
+    function showReject(idx) { document.getElementById(`reject-row-${idx}`).classList.toggle('hidden'); }
+    function cancelReject(idx) { document.getElementById(`reject-row-${idx}`).classList.add('hidden'); }
+    function confirmReject(idx) {
+      applicants[idx].status = 'Declined';
+      document.getElementById('decision-' + idx).innerHTML = statusPill('Declined');
+      document.getElementById('actions-' + idx).innerHTML = '<span class="text-xs text-muted">Reviewed</span>';
+      document.getElementById(`reject-row-${idx}`).classList.add('hidden');
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById('pendingStat').textContent  = applicants.filter(a=>a.status==='Pending').length;
+      document.getElementById('acceptedStat').textContent = applicants.filter(a=>a.status==='Accepted').length;
+      document.getElementById('rejectedStat').textContent = applicants.filter(a=>a.status==='Declined').length;
+    }
+
+    function filterTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const m = document.getElementById('majorFilter').value;
+      const s = document.getElementById('statusFilter').value;
+      renderTable(applicants.filter(a =>
+        (!q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.major.toLowerCase().includes(q)) &&
+        (!m || a.major === m) &&
+        (!s || a.status === s)
+      ));
+    }
+
+    let sortDir = {};
+    function sortTable(col) {
+      const keys = ['id','name','major','standing','interview','status'];
+      const key = keys[col];
+      sortDir[col] = sortDir[col] === 'asc' ? 'desc' : 'asc';
+      applicants.sort((a,b) => {
+        const v = sortDir[col] === 'asc' ? 1 : -1;
+        return a[key] > b[key] ? v : -v;
+      });
+      filterTable();
+    }
+
+    renderTable(applicants);
+  </script>
+</body>
+</html>

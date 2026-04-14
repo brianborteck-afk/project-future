@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Final Documents — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Submit Final Documents</span></div>
+        <div class="role-badge">&#127891; Participant</div>
+        <h1>Submit Final Documents</h1>
+        <p>Upload your team's final deliverables for this project. This is the last submission before TC evaluation.</p>
+      </div>
+
+      <div class="alert alert-warning" style="margin-bottom:24px;">
+        <span class="alert-icon">&#9888;&#65039;</span>
+        <div><strong>Final submission — this cannot be undone.</strong> Ensure all documents are complete and reviewed by your team before submitting.</div>
+      </div>
+
+      <div class="confirm-banner" id="confirmBanner">
+        <div class="confirm-banner-icon">&#127942;</div>
+        <div class="confirm-banner-text">
+          <h4>Final Documents Submitted!</h4>
+          <p id="confirmMsg">Your final submission has been received. The TC will schedule an evaluation session within 10 business days.</p>
+        </div>
+      </div>
+
+      <form id="finalForm" novalidate>
+        <!-- Project Info -->
+        <div class="form-section">
+          <div class="form-section-title">&#128196; Project Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Project ID</label>
+              <div class="form-readonly">PRJ-2025-0041</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Team ID</label>
+              <div class="form-readonly">TM-2025-0012</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Submission Deadline</label>
+              <div class="form-readonly" style="color:var(--error);">March 15, 2025</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Status</label>
+              <div><span class="pill pill-pending">In Progress</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final Document Upload -->
+        <div class="form-section">
+          <div class="form-section-title">&#128196; Final Draft Upload <span class="required-star">*</span></div>
+          <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+            <div class="file-drop-icon">&#128196;</div>
+            <h4>Upload your final document</h4>
+            <p>PDF or DOCX — Max 50 MB</p>
+            <input type="file" id="fileInput" accept=".pdf,.doc,.docx" onchange="handleFile(this)">
+          </div>
+          <div class="file-selected hidden" id="filePreview">
+            <span class="file-icon">&#128196;</span>
+            <span class="file-name" id="fileName"></span>
+            <span class="text-sm text-muted" id="fileSize"></span>
+            <button type="button" class="file-remove" onclick="removeFile()">&#10005;</button>
+          </div>
+          <div class="field-error" id="fileError"></div>
+
+          <!-- Additional files -->
+          <div style="margin-top:16px;">
+            <label class="form-label" style="margin-bottom:8px;display:block;">Additional Supporting Files (optional)</label>
+            <div style="display:flex;flex-direction:column;gap:8px;" id="extraFiles">
+              <div style="display:flex;align-items:center;gap:10px;font-size:0.875rem;color:var(--text-muted);background:var(--bg);padding:10px 14px;border-radius:var(--radius);border:1px dashed var(--border);">
+                <span>&#128279;</span> Source code repository link or ZIP archive
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:0.875rem;color:var(--text-muted);background:var(--bg);padding:10px 14px;border-radius:var(--radius);border:1px dashed var(--border);">
+                <span>&#128249;</span> Presentation slides (if applicable)
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Options -->
+        <div class="form-section">
+          <div class="form-section-title">&#9989; Submission Options</div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <label class="checkbox-option" style="padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius);" id="evalOpt">
+              <input type="checkbox" id="requestEval" onchange="toggleEval()">
+              <div>
+                <div style="font-weight:600;">Request TC Evaluation Session</div>
+                <div class="text-xs text-muted">An evaluator will be scheduled to review and score your project in a live session.</div>
+              </div>
+            </label>
+            <label class="checkbox-option" style="padding:14px 16px;border:1.5px solid var(--border);border-radius:var(--radius);">
+              <input type="checkbox" id="confirmComplete">
+              <div>
+                <div style="font-weight:600;">I confirm all team members have reviewed this submission <span class="required-star">*</span></div>
+                <div class="text-xs text-muted">All work is original and meets the project requirements.</div>
+              </div>
+            </label>
+            <div class="field-error" id="confirmCompleteError"></div>
+
+            <!-- Eval preference (hidden) -->
+            <div id="evalDetails" class="hidden" style="background:var(--green-pale);border:1px solid var(--green-light);border-radius:var(--radius);padding:16px;">
+              <label class="form-label" for="evalPref" style="margin-bottom:8px;display:block;">Preferred Evaluation Window</label>
+              <select class="form-select" id="evalPref" style="max-width:320px;">
+                <option>Week of March 17 (Mon–Fri)</option>
+                <option>Week of March 24 (Mon–Fri)</option>
+                <option>Week of March 31 (Mon–Fri)</option>
+                <option>No preference — assign me</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submission notes -->
+        <div class="form-section">
+          <div class="form-section-title">&#128172; Final Notes</div>
+          <div class="form-group">
+            <label class="form-label" for="finalNotes">Notes for the TC (optional)</label>
+            <textarea class="form-textarea" id="finalNotes" rows="4"
+              placeholder="Any context, known limitations, or special considerations the TC should know before evaluating…"></textarea>
+          </div>
+        </div>
+      </form>
+
+      <!-- Draft History -->
+      <div style="margin-top:32px;">
+        <h3 style="margin-bottom:16px;">&#128203; Previous Draft History</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Document</th><th>Version</th><th>Date</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Requirements Spec</strong></td><td><span class="mono">v1.0</span></td><td>Jan 12, 2025</td><td><span class="pill pill-accepted">Accepted</span></td></tr>
+              <tr><td><strong>System Design Doc</strong></td><td><span class="mono">v1.1</span></td><td>Feb 6, 2025</td><td><span class="pill pill-accepted">Accepted</span></td></tr>
+              <tr><td><strong>Technical Report</strong></td><td><span class="mono">v0.9</span></td><td>Feb 20, 2025</td><td><span class="pill pill-pending">Under Review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="uploadStatus">No file selected.</span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button class="btn btn-primary" onclick="submitFinal()">Submit Final Documents</button>
+  </div>
+
+  <script>
+    let selectedFile = null;
+
+    const dropZone = document.getElementById('fileDrop');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault(); dropZone.classList.remove('drag-over');
+      if (e.dataTransfer.files[0]) processFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFile(input) { if (input.files[0]) processFile(input.files[0]); }
+
+    function processFile(file) {
+      if (!file.name.match(/\.(pdf|doc|docx)$/i)) {
+        document.getElementById('fileError').textContent = 'Only PDF and DOCX files accepted.'; return;
+      }
+      if (file.size > 50 * 1024 * 1024) {
+        document.getElementById('fileError').textContent = 'File exceeds 50 MB limit.'; return;
+      }
+      selectedFile = file;
+      document.getElementById('fileError').textContent = '';
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('fileSize').textContent = '(' + (file.size / 1024).toFixed(1) + ' KB)';
+      document.getElementById('filePreview').classList.remove('hidden');
+      document.getElementById('fileDrop').style.display = 'none';
+      document.getElementById('uploadStatus').textContent = file.name + ' ready';
+    }
+
+    function removeFile() {
+      selectedFile = null;
+      document.getElementById('filePreview').classList.add('hidden');
+      document.getElementById('fileDrop').style.display = '';
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadStatus').textContent = 'No file selected.';
+    }
+
+    function toggleEval() {
+      const checked = document.getElementById('requestEval').checked;
+      document.getElementById('evalDetails').classList.toggle('hidden', !checked);
+      document.getElementById('evalOpt').style.borderColor = checked ? 'var(--green)' : 'var(--border)';
+      document.getElementById('evalOpt').style.background  = checked ? 'var(--green-pale)' : '';
+    }
+
+    function submitFinal() {
+      let valid = true;
+      if (!selectedFile) {
+        document.getElementById('fileError').textContent = 'Please upload your final document.'; valid = false;
+      }
+      const confirm = document.getElementById('confirmComplete');
+      if (!confirm.checked) {
+        document.getElementById('confirmCompleteError').textContent = 'You must confirm team review before submitting.'; valid = false;
+      } else { document.getElementById('confirmCompleteError').textContent = ''; }
+      if (!valid) return;
+
+      const evalRequested = document.getElementById('requestEval').checked;
+      document.getElementById('confirmMsg').textContent =
+        `"${selectedFile.name}" submitted for PRJ-2025-0041.` +
+        (evalRequested ? ' Evaluation session requested — you\'ll receive scheduling details shortly.' : ' The TC will review within 10 business days.');
+      document.getElementById('confirmBanner').classList.add('show');
+      document.getElementById('confirmBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+      document.querySelectorAll('.sticky-bar .btn').forEach(b => b.disabled = true);
+    }
+  </script>
+</body>
+</html>

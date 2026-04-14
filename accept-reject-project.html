@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Review Projects — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Review Projects</span></div>
+        <div class="role-badge">&#128270; Technical Committee</div>
+        <h1>Project Review Queue</h1>
+        <p>Evaluate submitted client projects and approve or decline them for the current cohort.</p>
+      </div>
+
+      <!-- Summary cards -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px;">
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--text);" id="totalCount">6</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;">Total Submitted</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--warning);" id="pendingCount">3</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;">Pending Review</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--success);" id="acceptedCount">2</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;">Accepted</div>
+        </div>
+        <div class="card" style="text-align:center;padding:20px;">
+          <div style="font-size:1.8rem;font-weight:700;color:var(--error);" id="rejectedCount">1</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;">Declined</div>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <div class="table-toolbar">
+          <div class="table-search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" id="searchInput" placeholder="Search projects…" oninput="filterTable()">
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select class="form-select" id="statusFilter" style="width:160px;padding:8px 32px 8px 12px;font-size:0.85rem;" onchange="filterTable()">
+              <option value="">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Declined">Declined</option>
+            </select>
+            <span class="table-count" id="tableCount">6 projects</span>
+          </div>
+        </div>
+
+        <table id="projectTable">
+          <thead>
+            <tr>
+              <th class="sortable" onclick="sortTable(0)">Project ID <span class="sort-icon">↕</span></th>
+              <th class="sortable" onclick="sortTable(1)">Client Name <span class="sort-icon">↕</span></th>
+              <th>Business Type</th>
+              <th>Description</th>
+              <th class="sortable" onclick="sortTable(4)">Status <span class="sort-icon">↕</span></th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const projects = [
+      { id:'PRJ-2025-0041', client:'Bloomington Community Food Bank', type:'Non-Profit', desc:'Web-based inventory and volunteer coordination platform.', status:'Pending' },
+      { id:'PRJ-2025-0042', client:'Midwest Artisan Marketplace', type:'Small Business', desc:'E-commerce analytics dashboard with real-time sales data.', status:'Accepted' },
+      { id:'PRJ-2025-0043', client:'IU Student Union', type:'Educational Institution', desc:'Campus room and event booking system to replace paper process.', status:'Pending' },
+      { id:'PRJ-2025-0044', client:'Green Earth Consulting', type:'Small Business', desc:'Carbon footprint tracking app for enterprise clients.', status:'Declined' },
+      { id:'PRJ-2025-0045', client:'Monroe County Health Dept.', type:'Government / Public Sector', desc:'Patient intake and appointment scheduling web application.', status:'Accepted' },
+      { id:'PRJ-2025-0046', client:'Artisan Bakers Collective', type:'Small Business', desc:'Custom order management and delivery tracking system.', status:'Pending' },
+    ];
+
+    function statusPill(s) {
+      const map = { Pending:'pill-pending', Accepted:'pill-accepted', Declined:'pill-rejected' };
+      return `<span class="pill ${map[s]||'pill-draft'}">${s}</span>`;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = '';
+      data.forEach((p, idx) => {
+        const row = document.createElement('tr');
+        row.dataset.idx = idx;
+        row.dataset.status = p.status;
+        row.innerHTML = `
+          <td><span class="mono">${p.id}</span></td>
+          <td><strong>${p.client}</strong></td>
+          <td>${p.type}</td>
+          <td style="max-width:280px;white-space:normal;">${p.desc}</td>
+          <td id="status-${idx}">${statusPill(p.status)}</td>
+          <td class="table-actions">
+            ${p.status === 'Pending' ? `
+              <button class="btn btn-success btn-sm" onclick="accept(${idx})">Accept</button>
+              <button class="btn btn-danger btn-sm" onclick="showReject(${idx})">Decline</button>
+            ` : `<span style="font-size:0.8rem;color:var(--text-muted);">Reviewed</span>`}
+          </td>`;
+        tbody.appendChild(row);
+
+        // Rejection row (hidden)
+        const rejRow = document.createElement('tr');
+        rejRow.id = `reject-row-${idx}`;
+        rejRow.className = 'rejection-row hidden';
+        rejRow.innerHTML = `
+          <td colspan="6">
+            <div class="rejection-input">
+              <div style="flex:1;">
+                <label style="font-size:0.8rem;font-weight:600;color:var(--error);display:block;margin-bottom:6px;">Reason for Declining</label>
+                <textarea id="reject-reason-${idx}" placeholder="Provide a brief reason for declining this project…"></textarea>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;justify-content:flex-end;">
+                <button class="btn btn-danger btn-sm" onclick="confirmReject(${idx})">Confirm Decline</button>
+                <button class="btn btn-ghost btn-sm" onclick="cancelReject(${idx})">Cancel</button>
+              </div>
+            </div>
+          </td>`;
+        tbody.appendChild(rejRow);
+      });
+      document.getElementById('tableCount').textContent = data.length + ' project' + (data.length !== 1 ? 's' : '');
+      updateCounts();
+    }
+
+    function accept(idx) {
+      projects[idx].status = 'Accepted';
+      document.getElementById('status-' + idx).innerHTML = statusPill('Accepted');
+      const row = document.querySelector(`tr[data-idx="${idx}"]`);
+      row.querySelector('.table-actions').innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">Reviewed</span>';
+      document.getElementById(`reject-row-${idx}`).classList.add('hidden');
+      updateCounts();
+    }
+
+    function showReject(idx) {
+      document.getElementById(`reject-row-${idx}`).classList.toggle('hidden');
+    }
+
+    function cancelReject(idx) {
+      document.getElementById(`reject-row-${idx}`).classList.add('hidden');
+    }
+
+    function confirmReject(idx) {
+      projects[idx].status = 'Declined';
+      document.getElementById('status-' + idx).innerHTML = statusPill('Declined');
+      const row = document.querySelector(`tr[data-idx="${idx}"]`);
+      row.querySelector('.table-actions').innerHTML = '<span style="font-size:0.8rem;color:var(--text-muted);">Reviewed</span>';
+      document.getElementById(`reject-row-${idx}`).classList.add('hidden');
+      updateCounts();
+    }
+
+    function updateCounts() {
+      const pending  = projects.filter(p => p.status === 'Pending').length;
+      const accepted = projects.filter(p => p.status === 'Accepted').length;
+      const rejected = projects.filter(p => p.status === 'Declined').length;
+      document.getElementById('pendingCount').textContent  = pending;
+      document.getElementById('acceptedCount').textContent = accepted;
+      document.getElementById('rejectedCount').textContent = rejected;
+    }
+
+    function filterTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      const s = document.getElementById('statusFilter').value;
+      const filtered = projects.filter((p, i) => {
+        const matchQ = !q || p.id.toLowerCase().includes(q) || p.client.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        const matchS = !s || p.status === s;
+        return matchQ && matchS;
+      });
+      renderTable(filtered);
+    }
+
+    let sortDir = {};
+    function sortTable(col) {
+      const keys = ['id','client','type','desc','status'];
+      const key = keys[col];
+      sortDir[col] = sortDir[col] === 'asc' ? 'desc' : 'asc';
+      projects.sort((a, b) => {
+        const v = sortDir[col] === 'asc' ? 1 : -1;
+        return a[key] > b[key] ? v : -v;
+      });
+      filterTable();
+    }
+
+    renderTable(projects);
+  </script>
+</body>
+</html>

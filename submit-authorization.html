@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Authorization — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Submit Authorization</span></div>
+        <div class="role-badge">&#127968; Client</div>
+        <h1>Submit Authorization Document</h1>
+        <p>Upload your signed authorization form to allow Project Future to proceed with your project assignment.</p>
+      </div>
+
+      <div class="confirm-banner" id="confirmBanner">
+        <div class="confirm-banner-icon">&#10003;</div>
+        <div class="confirm-banner-text">
+          <h4>Authorization Document Uploaded</h4>
+          <p id="confirmMsg">Your document has been received and linked to your project file. The TC will review within 2–3 business days.</p>
+        </div>
+      </div>
+
+      <form id="authForm" novalidate>
+        <!-- Project Info (auto-filled) -->
+        <div class="form-section">
+          <div class="form-section-title">&#128196; Project Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Project ID</label>
+              <div class="form-readonly">PRJ-2025-0041</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Client ID</label>
+              <div class="form-readonly">CLT-2025-0081</div>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label">Project Name</label>
+              <div class="form-readonly" style="font-family:'DM Sans',sans-serif;color:var(--text);">Local Food Bank Inventory System</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Document Upload -->
+        <div class="form-section">
+          <div class="form-section-title">&#128196; Authorization Document</div>
+
+          <div class="form-group" style="margin-bottom:20px;">
+            <label class="form-label">Upload Signed Authorization Form <span class="required-star">*</span></label>
+            <div class="file-drop" id="fileDrop" onclick="document.getElementById('fileInput').click()">
+              <div class="file-drop-icon">&#128196;</div>
+              <h4>Drop your file here or click to browse</h4>
+              <p>Accepted formats: PDF, DOCX, DOC &mdash; Max size: 10 MB</p>
+              <input type="file" id="fileInput" accept=".pdf,.doc,.docx" onchange="handleFileSelect(this)">
+            </div>
+            <div class="file-selected hidden" id="filePreview">
+              <span class="file-icon">&#128196;</span>
+              <span class="file-name" id="fileName"></span>
+              <span class="file-size text-muted text-sm" id="fileSize"></span>
+              <button type="button" class="file-remove" onclick="removeFile()" title="Remove file">&#10005;</button>
+            </div>
+            <div class="field-error" id="fileError"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="authDate">Authorization Date <span class="required-star">*</span></label>
+              <input class="form-input" type="date" id="authDate">
+              <div class="field-error" id="authDateError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="docVersion">Document Version</label>
+              <input class="form-input" type="text" id="docVersion" placeholder="e.g. v1.0">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="authNotes">Notes (optional)</label>
+              <textarea class="form-textarea" id="authNotes" rows="3"
+                placeholder="Any additional context about this authorization document…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirmation checkbox -->
+        <div class="form-section">
+          <div class="form-section-title">&#9989; Certification</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <label class="checkbox-option">
+              <input type="checkbox" id="certify">
+              <span>I certify that this is a genuine, signed authorization document and that I am authorized to submit it on behalf of my organization. <span class="required-star">*</span></span>
+            </label>
+            <div class="field-error" id="certifyError"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="uploadStatus">No file selected.</span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button class="btn btn-primary" onclick="submitAuth()">Upload &amp; Submit</button>
+  </div>
+
+  <script>
+    // Set today's date
+    document.getElementById('authDate').valueAsDate = new Date();
+
+    // Drag and drop
+    const dropZone = document.getElementById('fileDrop');
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) processFile(file);
+    });
+
+    let selectedFile = null;
+
+    function handleFileSelect(input) {
+      if (input.files[0]) processFile(input.files[0]);
+    }
+
+    function processFile(file) {
+      const allowed = ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      if (!allowed.includes(file.type) && !file.name.match(/\.(pdf|doc|docx)$/i)) {
+        document.getElementById('fileError').textContent = 'Only PDF and DOCX files are accepted.';
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        document.getElementById('fileError').textContent = 'File exceeds the 10 MB size limit.';
+        return;
+      }
+      selectedFile = file;
+      document.getElementById('fileError').textContent = '';
+      document.getElementById('fileName').textContent = file.name;
+      document.getElementById('fileSize').textContent = '(' + (file.size / 1024).toFixed(1) + ' KB)';
+      document.getElementById('filePreview').classList.remove('hidden');
+      document.getElementById('fileDrop').style.display = 'none';
+      document.getElementById('uploadStatus').textContent = 'File ready: ' + file.name;
+    }
+
+    function removeFile() {
+      selectedFile = null;
+      document.getElementById('filePreview').classList.add('hidden');
+      document.getElementById('fileDrop').style.display = '';
+      document.getElementById('fileInput').value = '';
+      document.getElementById('uploadStatus').textContent = 'No file selected.';
+    }
+
+    function submitAuth() {
+      let valid = true;
+
+      if (!selectedFile) {
+        document.getElementById('fileError').textContent = 'Please upload an authorization document.';
+        valid = false;
+      }
+
+      const dateEl = document.getElementById('authDate');
+      if (!dateEl.value) {
+        dateEl.classList.add('error');
+        document.getElementById('authDateError').textContent = 'Authorization date is required.';
+        valid = false;
+      } else {
+        dateEl.classList.remove('error');
+        document.getElementById('authDateError').textContent = '';
+      }
+
+      const certify = document.getElementById('certify');
+      if (!certify.checked) {
+        document.getElementById('certifyError').textContent = 'You must certify this document before submitting.';
+        valid = false;
+      } else {
+        document.getElementById('certifyError').textContent = '';
+      }
+
+      if (!valid) return;
+
+      document.getElementById('confirmMsg').textContent =
+        `"${selectedFile.name}" has been received and linked to PRJ-2025-0041. The TC will review within 2–3 business days.`;
+      document.getElementById('confirmBanner').classList.add('show');
+      document.getElementById('confirmBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+      document.querySelectorAll('.sticky-bar .btn').forEach(b => b.disabled = true);
+      document.getElementById('uploadStatus').textContent = 'Document submitted successfully.';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Send Team Message — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Send Team Message</span></div>
+        <div class="role-badge">&#9881;&#65039; Managing Committee</div>
+        <h1>Send Team Message</h1>
+        <p>Notify a newly formed team with their project assignment details and next steps.</p>
+      </div>
+
+      <!-- Sent Confirmation -->
+      <div class="confirm-banner" id="sentBanner">
+        <div class="confirm-banner-icon">&#128231;</div>
+        <div class="confirm-banner-text">
+          <h4>Message Sent!</h4>
+          <p id="sentMsg">Your message has been delivered to all team members.</p>
+        </div>
+      </div>
+
+      <form id="messageForm" novalidate>
+        <!-- Project/Team Selector -->
+        <div class="form-section">
+          <div class="form-section-title">&#127919; Select Project &amp; Team</div>
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label class="form-label" for="projectSelect">Project / Team <span class="required-star">*</span></label>
+              <select class="form-select" id="projectSelect" onchange="loadTeam()">
+                <option value="">Choose a project…</option>
+                <option value="p1">PRJ-2025-0041 — Local Food Bank Inventory System</option>
+                <option value="p2">PRJ-2025-0042 — E-Commerce Analytics Dashboard</option>
+                <option value="p3">PRJ-2025-0045 — Campus Event Booking Platform</option>
+              </select>
+              <div class="field-error" id="projectSelectError"></div>
+            </div>
+          </div>
+
+          <!-- Recipients (auto-populated) -->
+          <div id="recipientSection" class="hidden" style="margin-top:16px;">
+            <label class="form-label" style="margin-bottom:10px;display:block;">Recipients (auto-populated)</label>
+            <div id="recipientList" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Message Composer -->
+        <div class="form-section">
+          <div class="form-section-title">&#9997;&#65039; Message</div>
+          <div class="form-grid cols-1">
+            <div class="form-group">
+              <label class="form-label" for="subject">Subject Line <span class="required-star">*</span></label>
+              <input class="form-input" type="text" id="subject" value="Project Future — Team Formed &amp; Next Steps">
+              <div class="field-error" id="subjectError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="messageBody">Message <span class="required-star">*</span></label>
+              <textarea class="form-textarea" id="messageBody" rows="16" style="min-height:320px;font-family:'DM Sans',sans-serif;"></textarea>
+              <div class="field-error" id="messageBodyError"></div>
+            </div>
+          </div>
+
+          <!-- Template selector -->
+          <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span style="font-size:0.85rem;color:var(--text-muted);">Template:</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('kickoff')">Team Kickoff</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('reminder')">Meeting Reminder</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="applyTemplate('deadline')">Deadline Alert</button>
+          </div>
+        </div>
+
+        <!-- Send Options -->
+        <div class="form-section">
+          <div class="form-section-title">&#128228; Send Options</div>
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <label class="checkbox-option">
+              <input type="checkbox" id="sendCopy" checked>
+              <span>Send a copy to MC inbox</span>
+            </label>
+            <label class="checkbox-option">
+              <input type="checkbox" id="logMessage" checked>
+              <span>Log this message in the project record</span>
+            </label>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="recipientCount">No recipients selected.</span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button class="btn btn-primary" onclick="sendMessage()">&#128231; Send Message</button>
+  </div>
+
+  <script>
+    const teams = {
+      p1: {
+        project: 'Local Food Bank Inventory System',
+        id: 'PRJ-2025-0041',
+        client: 'Bloomington Community Food Bank',
+        members: [
+          { name:'Aisha Okonkwo',    email:'aokonkwo@iu.edu',    role:'Lead' },
+          { name:'Marcus Hernandez', email:'mhernand@iu.edu',    role:'Developer' },
+          { name:'Priya Nair',       email:'pnair@iu.edu',       role:'Analyst' },
+        ]
+      },
+      p2: {
+        project: 'E-Commerce Analytics Dashboard',
+        id: 'PRJ-2025-0042',
+        client: 'Midwest Artisan Marketplace',
+        members: [
+          { name:'Aisha Okonkwo',    email:'aokonkwo@iu.edu',    role:'Lead' },
+          { name:'Raj Patel',        email:'rpatel@iu.edu',      role:'Developer' },
+        ]
+      },
+      p3: {
+        project: 'Campus Event Booking Platform',
+        id: 'PRJ-2025-0045',
+        client: 'IU Student Union',
+        members: [
+          { name:'Marcus Hernandez', email:'mhernand@iu.edu',    role:'Lead' },
+          { name:'Emma Fitzgerald',  email:'efitzger@iu.edu',    role:'Developer' },
+          { name:'Priya Nair',       email:'pnair@iu.edu',       role:'Analyst' },
+          { name:'Tyler Brooks',     email:'tbrooks@iu.edu',     role:'Developer' },
+        ]
+      }
+    };
+
+    const templates = {
+      kickoff: (t) =>
+`Hi Team,
+
+Congratulations — you've been officially matched with your Project Future client!
+
+Project: ${t.project} (${t.id})
+Client: ${t.client}
+
+Your team:
+${t.members.map(m=>`  • ${m.name} (${m.role}) — ${m.email}`).join('\n')}
+
+Next Steps:
+1. Review the project brief attached to your portal dashboard.
+2. Schedule your first team sync within the next 5 days.
+3. Attend the mandatory client kickoff meeting — details coming shortly.
+4. Sign and return the team agreement form via the portal.
+
+Please don't hesitate to reach out with any questions. We're excited to see what you build!
+
+Best,
+Project Future Managing Committee`,
+
+      reminder: (t) =>
+`Hi Team (${t.project}),
+
+This is a friendly reminder that your next milestone check-in is coming up.
+
+Please ensure the following are ready before the meeting:
+  • Updated project status summary
+  • Blockers or questions for the TC
+  • Revised timeline if applicable
+
+Meeting logistics will be shared separately.
+
+Best,
+Project Future MC`,
+
+      deadline: (t) =>
+`Hi Team (${t.project}),
+
+This is an important deadline notice.
+
+Your document draft is due within 7 days. Please submit via the portal using the Submit Document Draft form and notify your TC reviewer once uploaded.
+
+Late submissions may affect your project standing. Reach out immediately if you need an extension.
+
+Best,
+Project Future MC`,
+    };
+
+    function loadTeam() {
+      const key = document.getElementById('projectSelect').value;
+      document.getElementById('projectSelectError').textContent = '';
+      if (!key) {
+        document.getElementById('recipientSection').classList.add('hidden');
+        document.getElementById('recipientCount').textContent = 'No recipients selected.';
+        return;
+      }
+      const t = teams[key];
+      document.getElementById('recipientSection').classList.remove('hidden');
+      const list = document.getElementById('recipientList');
+      list.innerHTML = '';
+      t.members.forEach(m => {
+        const chip = document.createElement('span');
+        chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:var(--green-pale);border:1px solid var(--green-light);color:var(--green);padding:4px 12px;border-radius:20px;font-size:0.8rem;font-weight:500;';
+        chip.innerHTML = `<span>${m.name}</span><span style="color:var(--text-muted);font-family:'DM Mono',monospace;font-size:0.72rem;">${m.email}</span>`;
+        list.appendChild(chip);
+      });
+      document.getElementById('recipientCount').textContent = t.members.length + ' recipient' + (t.members.length !== 1 ? 's' : '');
+      applyTemplate('kickoff');
+    }
+
+    function applyTemplate(type) {
+      const key = document.getElementById('projectSelect').value;
+      if (!key) return;
+      const t = teams[key];
+      document.getElementById('messageBody').value = templates[type](t);
+      if (type === 'kickoff') document.getElementById('subject').value = 'Project Future — Team Formed & Next Steps';
+      if (type === 'reminder') document.getElementById('subject').value = 'Project Future — Milestone Reminder';
+      if (type === 'deadline') document.getElementById('subject').value = 'Project Future — Upcoming Deadline';
+    }
+
+    function sendMessage() {
+      let valid = true;
+      const project = document.getElementById('projectSelect');
+      if (!project.value) {
+        document.getElementById('projectSelectError').textContent = 'Please select a project.';
+        project.classList.add('error'); valid = false;
+      } else {
+        document.getElementById('projectSelectError').textContent = '';
+        project.classList.remove('error');
+      }
+
+      const subject = document.getElementById('subject');
+      if (!subject.value.trim()) {
+        document.getElementById('subjectError').textContent = 'Subject is required.';
+        subject.classList.add('error'); valid = false;
+      } else {
+        document.getElementById('subjectError').textContent = '';
+        subject.classList.remove('error');
+      }
+
+      const body = document.getElementById('messageBody');
+      if (!body.value.trim()) {
+        document.getElementById('messageBodyError').textContent = 'Message body is required.';
+        body.classList.add('error'); valid = false;
+      } else {
+        document.getElementById('messageBodyError').textContent = '';
+        body.classList.remove('error');
+      }
+
+      if (!valid) return;
+
+      const t = teams[project.value];
+      document.getElementById('sentMsg').textContent =
+        `Message sent to ${t.members.length} team members on ${t.project}.`;
+      document.getElementById('sentBanner').classList.add('show');
+      document.getElementById('sentBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+      document.querySelectorAll('.sticky-bar .btn').forEach(b => b.disabled = true);
+    }
+  </script>
+</body>
+</html>

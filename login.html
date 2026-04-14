@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body { background: var(--green); }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .login-card {
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      padding: 48px 40px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: var(--shadow-lg);
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin-bottom: 32px;
+    }
+    .login-logo .logo-mark {
+      background: var(--green-pale);
+      color: var(--green);
+      border-color: var(--green-light);
+    }
+    .login-title { font-size: 1.5rem; margin-bottom: 6px; }
+    .login-sub { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 28px; }
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .role-btn {
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .role-btn .role-emoji { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+    .role-btn .role-name { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .role-btn:hover { border-color: var(--green); background: var(--green-pale); }
+    .role-btn.selected { border-color: var(--green); background: var(--green-pale); }
+    .role-btn.selected .role-name { color: var(--green); }
+    .forgot-link { font-size: 0.85rem; color: var(--green); }
+    .login-footer { text-align: center; margin-top: 24px; font-size: 0.875rem; color: var(--text-muted); }
+    .login-footer a { color: var(--green); }
+    .password-wrap { position: relative; }
+    .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+    }
+    #roleHiddenInput { display: none; }
+  </style>
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <a href="index.html" class="login-logo">
+        <span class="logo-mark">PF</span>
+        Project Future
+      </a>
+      <h1 class="login-title">Welcome back</h1>
+      <p class="login-sub">Sign in to access your dashboard.</p>
+
+      <div id="alertBox"></div>
+
+      <form id="loginForm" novalidate>
+        <!-- Role Selector -->
+        <div class="form-group" style="margin-bottom:20px;">
+          <label class="form-label">I am a&hellip; <span class="required-star">*</span></label>
+          <div class="role-grid">
+            <button type="button" class="role-btn" data-role="client" data-dest="submit-client-application.html">
+              <span class="role-emoji">&#127968;</span>
+              <span class="role-name">Client</span>
+            </button>
+            <button type="button" class="role-btn" data-role="applicant" data-dest="submit-student-application.html">
+              <span class="role-emoji">&#127891;</span>
+              <span class="role-name">Applicant</span>
+            </button>
+            <button type="button" class="role-btn" data-role="mc" data-dest="accept-reject-applicants.html">
+              <span class="role-emoji">&#9881;&#65039;</span>
+              <span class="role-name">MC</span>
+            </button>
+            <button type="button" class="role-btn" data-role="tc" data-dest="accept-reject-project.html">
+              <span class="role-emoji">&#128270;</span>
+              <span class="role-name">TC</span>
+            </button>
+          </div>
+          <div class="field-error" id="roleError"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label class="form-label" for="email">Email Address <span class="required-star">*</span></label>
+          <input class="form-input" type="email" id="email" placeholder="you@example.com" autocomplete="email">
+          <div class="field-error" id="emailError"></div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:8px;">
+          <label class="form-label" for="password">Password <span class="required-star">*</span></label>
+          <div class="password-wrap">
+            <input class="form-input" type="password" id="password" placeholder="Enter your password" autocomplete="current-password" style="padding-right:44px;">
+            <button type="button" class="password-toggle" id="passToggle" title="Show/hide password">&#128065;</button>
+          </div>
+          <div class="field-error" id="passwordError"></div>
+        </div>
+
+        <div style="text-align:right;margin-bottom:24px;">
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full" style="padding:13px;">Sign In</button>
+      </form>
+
+      <div class="login-footer">
+        New here? <a href="submit-client-application.html">Apply as a client</a> or <a href="submit-student-application.html">apply as a student</a>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedRole = null;
+    let selectedDest = null;
+
+    // Role selection
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedRole = btn.dataset.role;
+        selectedDest = btn.dataset.dest;
+        document.getElementById('roleError').textContent = '';
+      });
+    });
+
+    // Password toggle
+    document.getElementById('passToggle').addEventListener('click', () => {
+      const inp = document.getElementById('password');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    // Form submit
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      let valid = true;
+
+      // Role
+      if (!selectedRole) {
+        document.getElementById('roleError').textContent = 'Please select your role.';
+        valid = false;
+      } else {
+        document.getElementById('roleError').textContent = '';
+      }
+
+      // Email
+      const email = document.getElementById('email').value.trim();
+      const emailEl = document.getElementById('email');
+      if (!email) {
+        document.getElementById('emailError').textContent = 'Email is required.';
+        emailEl.classList.add('error'); valid = false;
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        document.getElementById('emailError').textContent = 'Enter a valid email address.';
+        emailEl.classList.add('error'); valid = false;
+      } else {
+        document.getElementById('emailError').textContent = '';
+        emailEl.classList.remove('error');
+      }
+
+      // Password
+      const password = document.getElementById('password').value;
+      const passEl = document.getElementById('password');
+      if (!password) {
+        document.getElementById('passwordError').textContent = 'Password is required.';
+        passEl.classList.add('error'); valid = false;
+      } else if (password.length < 6) {
+        document.getElementById('passwordError').textContent = 'Password must be at least 6 characters.';
+        passEl.classList.add('error'); valid = false;
+      } else {
+        document.getElementById('passwordError').textContent = '';
+        passEl.classList.remove('error');
+      }
+
+      if (!valid) return;
+
+      // Simulate login — route to appropriate page
+      const btn = this.querySelector('[type="submit"]');
+      btn.textContent = 'Signing in…';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        window.location.href = selectedDest;
+      }, 900);
+    });
+
+    // Clear errors on input
+    ['email', 'password'].forEach(id => {
+      document.getElementById(id).addEventListener('input', function() {
+        this.classList.remove('error');
+        const err = document.getElementById(id + 'Error');
+        if (err) err.textContent = '';
+      });
+    });
+  </script>
+</body>
+</html>

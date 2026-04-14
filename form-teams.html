@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Teams — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .team-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: var(--bg);
+      font-size: 0.875rem;
+    }
+    .team-slot .slot-avatar {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--green-pale);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 600; color: var(--green);
+      flex-shrink: 0;
+    }
+    .team-slot .slot-name { flex: 1; font-weight: 500; }
+    .team-slot .slot-role select {
+      padding: 4px 28px 4px 8px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-family: inherit;
+      background: var(--surface);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235C5C5C' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+    }
+    .team-slot .slot-remove {
+      background: none; border: none;
+      color: var(--error); cursor: pointer;
+      font-size: 1rem; padding: 2px 4px;
+      border-radius: var(--radius-sm);
+      transition: background 0.15s;
+    }
+    .team-slot .slot-remove:hover { background: var(--error-bg); }
+    .empty-state {
+      text-align: center; padding: 32px 16px;
+      color: var(--text-muted); font-size: 0.875rem;
+    }
+    .empty-state .empty-icon { font-size: 2rem; margin-bottom: 8px; }
+    .applicant-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      background: var(--surface);
+      transition: all 0.15s;
+    }
+    .applicant-item:hover { border-color: var(--green-light); box-shadow: var(--shadow-sm); }
+    .applicant-item.assigned { opacity: 0.45; pointer-events: none; }
+    .applicant-item .app-info { flex: 1; min-width: 0; }
+    .applicant-item .app-name { font-size: 0.875rem; font-weight: 600; }
+    .applicant-item .app-meta { font-size: 0.75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container">
+      <div class="page-header">
+        <div class="breadcrumb"><a href="index.html">Home</a><span>›</span><span>Form Teams</span></div>
+        <div class="role-badge">&#9881;&#65039; Managing Committee</div>
+        <h1>Form Project Teams</h1>
+        <p>Assign accepted applicants to project teams. Select a project, then drag applicants into team slots.</p>
+      </div>
+
+      <div class="confirm-banner" id="confirmBanner">
+        <div class="confirm-banner-icon">&#10003;</div>
+        <div class="confirm-banner-text">
+          <h4>Team Saved!</h4>
+          <p id="confirmMsg">The team has been saved and applicants will be notified.</p>
+        </div>
+      </div>
+
+      <!-- Project Selector -->
+      <div class="card" style="margin-bottom:20px;padding:20px 24px;">
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+          <label class="form-label" style="margin:0;white-space:nowrap;">Active Project:</label>
+          <select class="form-select" id="projectSelect" style="max-width:380px;" onchange="loadProject()">
+            <option value="">Select a project to assign…</option>
+            <option value="PRJ-2025-0041">PRJ-2025-0041 — Local Food Bank Inventory System</option>
+            <option value="PRJ-2025-0042">PRJ-2025-0042 — E-Commerce Analytics Dashboard</option>
+            <option value="PRJ-2025-0045">PRJ-2025-0045 — Campus Event Booking Platform</option>
+          </select>
+          <div id="projectMeta" style="font-size:0.85rem;color:var(--text-muted);"></div>
+        </div>
+      </div>
+
+      <div class="two-panel">
+        <!-- Left: Accepted Applicants -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>&#127891; Accepted Applicants</h3>
+            <span class="text-xs text-muted" id="availableCount">3 available</span>
+          </div>
+          <div class="panel-body" id="applicantPool">
+            <div class="empty-state">
+              <div class="empty-icon">&#128100;</div>
+              <p>Select a project to see available applicants.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Team Roster -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>&#128101; Team Roster</h3>
+            <span class="pill pill-pending" id="rosterCount">0 / 4 slots</span>
+          </div>
+          <div class="panel-body">
+            <div id="teamSlots">
+              <div class="empty-state">
+                <div class="empty-icon">&#128101;</div>
+                <p>Select a project, then add applicants to the team.</p>
+              </div>
+            </div>
+            <div id="teamActions" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+              <button class="btn btn-primary w-full" onclick="saveTeam()">Save Team</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const accepted = [
+      { id:'APP-2025-1042', name:'Aisha Okonkwo',    major:'Computer Science',    standing:'Junior' },
+      { id:'APP-2025-1057', name:'Marcus Hernandez', major:'Informatics',          standing:'Senior' },
+      { id:'APP-2025-1063', name:'Priya Nair',        major:'Data Science',        standing:'Graduate' },
+    ];
+
+    const projects = {
+      'PRJ-2025-0041': { name:'Local Food Bank Inventory System',    slots:4, client:'Bloomington Food Bank' },
+      'PRJ-2025-0042': { name:'E-Commerce Analytics Dashboard',     slots:3, client:'Midwest Artisan Marketplace' },
+      'PRJ-2025-0045': { name:'Campus Event Booking Platform',      slots:4, client:'IU Student Union' },
+    };
+
+    let team = []; // { applicant, role }
+    let currentProject = null;
+
+    function loadProject() {
+      const key = document.getElementById('projectSelect').value;
+      if (!key) return;
+      currentProject = projects[key];
+      team = [];
+      document.getElementById('projectMeta').textContent =
+        `Client: ${currentProject.client} · ${currentProject.slots} team slots`;
+      renderPool();
+      renderRoster();
+    }
+
+    function initials(name) { return name.split(' ').map(n=>n[0]).join(''); }
+
+    function renderPool() {
+      const pool = document.getElementById('applicantPool');
+      pool.innerHTML = '';
+      accepted.forEach((a, idx) => {
+        const inTeam = team.some(t => t.applicant.id === a.id);
+        const el = document.createElement('div');
+        el.className = 'applicant-item' + (inTeam ? ' assigned' : '');
+        el.id = 'app-' + idx;
+        el.innerHTML = `
+          <div class="list-avatar">${initials(a.name)}</div>
+          <div class="app-info">
+            <div class="app-name">${a.name}</div>
+            <div class="app-meta">${a.major} · ${a.standing}</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="addToTeam(${idx})" ${inTeam?'disabled':''}>
+            ${inTeam ? 'Added ✓' : '+ Add'}
+          </button>`;
+        pool.appendChild(el);
+      });
+      document.getElementById('availableCount').textContent =
+        (accepted.length - team.length) + ' available';
+    }
+
+    function renderRoster() {
+      const slots = document.getElementById('teamSlots');
+      const maxSlots = currentProject ? currentProject.slots : 4;
+      slots.innerHTML = '';
+
+      if (team.length === 0) {
+        slots.innerHTML = `<div class="empty-state"><div class="empty-icon">&#128101;</div><p>No team members yet. Add applicants from the left panel.</p></div>`;
+      } else {
+        team.forEach((t, i) => {
+          const el = document.createElement('div');
+          el.className = 'team-slot';
+          el.innerHTML = `
+            <div class="slot-avatar">${initials(t.applicant.name)}</div>
+            <span class="slot-name">${t.applicant.name}</span>
+            <span class="text-xs text-muted">${t.applicant.major}</span>
+            <div class="slot-role">
+              <select onchange="updateRole(${i}, this.value)">
+                <option ${t.role==='Lead'?'selected':''}>Lead</option>
+                <option ${t.role==='Developer'?'selected':''}>Developer</option>
+                <option ${t.role==='Analyst'?'selected':''}>Analyst</option>
+                <option ${t.role==='Designer'?'selected':''}>Designer</option>
+              </select>
+            </div>
+            <button class="slot-remove" onclick="removeFromTeam(${i})" title="Remove">&#10005;</button>`;
+          slots.appendChild(el);
+        });
+      }
+
+      // Empty slots
+      const remaining = maxSlots - team.length;
+      for (let i = 0; i < remaining; i++) {
+        const el = document.createElement('div');
+        el.style.cssText = 'padding:10px 12px;border:1.5px dashed var(--border);border-radius:var(--radius);margin-bottom:8px;text-align:center;color:var(--text-hint);font-size:0.8rem;';
+        el.textContent = 'Empty slot';
+        slots.appendChild(el);
+      }
+
+      document.getElementById('rosterCount').textContent = team.length + ' / ' + maxSlots + ' slots';
+      document.getElementById('rosterCount').className = 'pill ' + (team.length >= maxSlots ? 'pill-accepted' : 'pill-pending');
+      document.getElementById('teamActions').classList.toggle('hidden', team.length === 0);
+    }
+
+    function addToTeam(idx) {
+      if (!currentProject) return;
+      if (team.length >= currentProject.slots) {
+        alert('Team is full (' + currentProject.slots + ' slots maximum).');
+        return;
+      }
+      const a = accepted[idx];
+      if (team.some(t => t.applicant.id === a.id)) return;
+      team.push({ applicant: a, role: 'Developer' });
+      renderPool();
+      renderRoster();
+    }
+
+    function removeFromTeam(i) {
+      team.splice(i, 1);
+      renderPool();
+      renderRoster();
+    }
+
+    function updateRole(i, val) { team[i].role = val; }
+
+    function saveTeam() {
+      if (team.length === 0) return;
+      const proj = document.getElementById('projectSelect').options[document.getElementById('projectSelect').selectedIndex].text;
+      document.getElementById('confirmMsg').textContent =
+        `Team of ${team.length} saved for ${proj}. Members will be notified via email.`;
+      document.getElementById('confirmBanner').classList.add('show');
+      document.getElementById('confirmBanner').scrollIntoView({ behavior:'smooth', block:'start' });
+    }
+  </script>
+</body>
+</html>

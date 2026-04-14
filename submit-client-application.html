@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Application — Project Future</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <script src="nav.js"></script>
+
+  <main>
+    <div class="page-container narrow with-bar">
+      <div class="page-header">
+        <div class="breadcrumb">
+          <a href="index.html">Home</a>
+          <span>›</span>
+          <span>Client Application</span>
+        </div>
+        <div class="role-badge">&#127968; Client</div>
+        <h1>Apply as a Client</h1>
+        <p>Tell us about yourself and your organization. Our Technical Committee will review your application and reach out within 5–7 business days.</p>
+      </div>
+
+      <!-- Confirmation Banner (hidden until submit) -->
+      <div class="confirm-banner" id="confirmBanner">
+        <div class="confirm-banner-icon">&#10003;</div>
+        <div class="confirm-banner-text">
+          <h4>Application Submitted!</h4>
+          <p>Thank you! Your client application has been received. We'll be in touch within 5–7 business days.</p>
+        </div>
+      </div>
+
+      <form id="clientAppForm" novalidate>
+        <!-- Contact Information -->
+        <div class="form-section">
+          <div class="form-section-title">&#128100; Contact Information</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="clientName">Client / Organization Name <span class="required-star">*</span></label>
+              <input class="form-input" type="text" id="clientName" placeholder="e.g. Bloomington Community Center">
+              <div class="field-error" id="clientNameError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contactName">Primary Contact Name <span class="required-star">*</span></label>
+              <input class="form-input" type="text" id="contactName" placeholder="e.g. Jane Smith">
+              <div class="field-error" id="contactNameError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="email">Email Address <span class="required-star">*</span></label>
+              <input class="form-input" type="email" id="email" placeholder="jane@example.com">
+              <div class="field-error" id="emailError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number <span class="required-star">*</span></label>
+              <input class="form-input" type="tel" id="phone" placeholder="(812) 555-0100">
+              <div class="field-error" id="phoneError"></div>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="address">Business Address <span class="required-star">*</span></label>
+              <input class="form-input" type="text" id="address" placeholder="123 Main St, Bloomington, IN 47401">
+              <div class="field-error" id="addressError"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Organization Details -->
+        <div class="form-section">
+          <div class="form-section-title">&#127968; Organization Details</div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="businessType">Business / Organization Type <span class="required-star">*</span></label>
+              <select class="form-select" id="businessType">
+                <option value="">Select a type…</option>
+                <option>Non-Profit Organization</option>
+                <option>Small Business (1–50 employees)</option>
+                <option>Medium Business (51–250 employees)</option>
+                <option>Large Enterprise (250+ employees)</option>
+                <option>Government / Public Sector</option>
+                <option>Educational Institution</option>
+                <option>Healthcare / Medical</option>
+                <option>Startup / Early-Stage</option>
+                <option>Other</option>
+              </select>
+              <div class="field-error" id="businessTypeError"></div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="industry">Industry</label>
+              <select class="form-select" id="industry">
+                <option value="">Select industry…</option>
+                <option>Technology</option>
+                <option>Healthcare</option>
+                <option>Education</option>
+                <option>Finance</option>
+                <option>Retail / E-Commerce</option>
+                <option>Non-Profit / Social Services</option>
+                <option>Government</option>
+                <option>Manufacturing</option>
+                <option>Arts &amp; Culture</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="website">Website (optional)</label>
+              <input class="form-input" type="url" id="website" placeholder="https://www.yourorganization.org">
+            </div>
+            <div class="form-group full-width">
+              <label class="form-label" for="comments">Additional Comments</label>
+              <textarea class="form-textarea" id="comments" rows="5" placeholder="Tell us anything else about your organization or your technology needs that would help us understand your application…" style="min-height:120px;"></textarea>
+              <div class="field-hint">Optional — maximum 1000 characters</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Agreements -->
+        <div class="form-section">
+          <div class="form-section-title">&#128221; Agreements</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <label class="checkbox-option">
+              <input type="checkbox" id="agreeTerms">
+              <span>I understand that this application does not guarantee project placement and that all projects are subject to committee review. <span class="required-star">*</span></span>
+            </label>
+            <div class="field-error" id="agreeTermsError"></div>
+            <label class="checkbox-option">
+              <input type="checkbox" id="agreeContact">
+              <span>I consent to being contacted by Project Future staff via the email and phone provided above. <span class="required-star">*</span></span>
+            </label>
+            <div class="field-error" id="agreeContactError"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Bar -->
+  <div class="sticky-bar">
+    <span class="sticky-bar-left" id="formStatus">Fill in all required fields to submit.</span>
+    <a href="index.html" class="btn btn-ghost">Cancel</a>
+    <button type="button" class="btn btn-primary" id="submitBtn" onclick="submitForm()">Submit Application</button>
+  </div>
+
+  <script>
+    const fields = {
+      clientName:   { required: true, label: 'Organization name' },
+      contactName:  { required: true, label: 'Contact name' },
+      email:        { required: true, label: 'Email', type: 'email' },
+      phone:        { required: true, label: 'Phone', type: 'phone' },
+      address:      { required: true, label: 'Address' },
+      businessType: { required: true, label: 'Business type' },
+    };
+
+    // Live validation on blur
+    Object.keys(fields).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('blur', () => validateField(id));
+        el.addEventListener('input', () => {
+          el.classList.remove('error');
+          const errEl = document.getElementById(id + 'Error');
+          if (errEl) errEl.textContent = '';
+          updateStatus();
+        });
+      }
+    });
+
+    function validateField(id) {
+      const cfg = fields[id];
+      const el = document.getElementById(id);
+      const errEl = document.getElementById(id + 'Error');
+      if (!el || !errEl) return true;
+
+      const val = el.value.trim();
+      if (cfg.required && !val) {
+        el.classList.add('error');
+        errEl.textContent = cfg.label + ' is required.';
+        return false;
+      }
+      if (cfg.type === 'email' && val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+        el.classList.add('error');
+        errEl.textContent = 'Enter a valid email address.';
+        return false;
+      }
+      if (cfg.type === 'phone' && val && !/^[\d\s\-\(\)\+\.]{7,}$/.test(val)) {
+        el.classList.add('error');
+        errEl.textContent = 'Enter a valid phone number.';
+        return false;
+      }
+      el.classList.remove('error');
+      errEl.textContent = '';
+      return true;
+    }
+
+    function updateStatus() {
+      const allFilled = Object.keys(fields).every(id => {
+        const el = document.getElementById(id);
+        return el && el.value.trim();
+      });
+      document.getElementById('formStatus').textContent =
+        allFilled ? 'Ready to submit.' : 'Fill in all required fields to submit.';
+    }
+
+    function submitForm() {
+      let valid = true;
+      Object.keys(fields).forEach(id => {
+        if (!validateField(id)) valid = false;
+      });
+
+      // Checkboxes
+      ['agreeTerms', 'agreeContact'].forEach(id => {
+        const cb = document.getElementById(id);
+        const errEl = document.getElementById(id + 'Error');
+        if (!cb.checked) {
+          errEl.textContent = 'This agreement is required.';
+          valid = false;
+        } else {
+          errEl.textContent = '';
+        }
+      });
+
+      if (!valid) {
+        document.querySelector('.form-input.error, .form-select.error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      // Show confirmation
+      const banner = document.getElementById('confirmBanner');
+      banner.classList.add('show');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('submitBtn').disabled = true;
+      document.getElementById('submitBtn').textContent = 'Submitted ✓';
+      document.getElementById('formStatus').textContent = 'Application submitted successfully.';
+    }
+  </script>
+</body>
+</html>
