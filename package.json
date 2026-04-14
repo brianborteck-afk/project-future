@@ -1,0 +1,11 @@
+{
+  "name": "project-future",
+  "version": "1.0.0",
+  "description": "Client-developer matching system — front-end prototype",
+  "scripts": {
+    "start": "npx serve . -p 3333"
+  },
+  "keywords": ["project-future", "matching", "prototype"],
+  "author": "brianborteck-afk",
+  "license": "MIT"
+}
